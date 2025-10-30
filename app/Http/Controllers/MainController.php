@@ -40,49 +40,12 @@ class MainController extends Controller
         $exercises = [];
 
         for($index = 1; $index <= $numberExercises; $index++ ) {
-
-            $operation = $operations[array_rand($operations)];
-
-            $numberOne = rand($min, $max);
-            $numberTwo = rand($min, $max);
-
-            $exercise = '';
-            $soluction = '';
-
-            switch($operation) {
-                case 'sum';
-                    $exercise = "$numberOne + $numberTwo =";
-                    $soluction = $numberOne + $numberTwo;
-                    break;
-                case 'subtraction';
-                    $exercise = "$numberOne - $numberTwo =";
-                    $soluction = $numberOne - $numberTwo;
-                    break;
-                case 'multiplication';
-                    $exercise = "$numberOne x $numberTwo =";
-                    $soluction = $numberOne * $numberTwo;
-                    break;
-                case 'division';
-                    if ($numberTwo == 0) {
-                        $numberTwo = 1;
-                    }
-
-                    $exercise = "$numberOne : $numberTwo =";
-                    $soluction = $numberOne / $numberTwo;
-                    break;
-            }
-
-            if(is_float($soluction)) {
-                $soluction = round($soluction,2);
-            }
-
-            $exercises[] = [
-                'operation' => $operation,
-                'exercise_number' => $index,
-                'exercise' => $exercise,
-                'soluction' => "$exercise $soluction",
-            ];
+            $exercises[] = $this->generateExercise($index, $operations, $min, $max);
         }
+
+        // place exercises in session
+        // $request->session()->put('exercises', $exercises);
+        session('exercises', $exercises);
 
         return view('operations', ['exercises' => $exercises]);
     }
@@ -95,5 +58,50 @@ class MainController extends Controller
     public function exportExercises(): void
     {
         echo "Export Exercises";
+    }
+
+    private function generateExercise($index, $operations, $min, $max): array
+    {
+        $operation = $operations[array_rand($operations)];
+
+        $numberOne = rand($min, $max);
+        $numberTwo = rand($min, $max);
+
+        $exercise = '';
+        $soluction = '';
+
+        switch($operation) {
+            case 'sum';
+                $exercise = "$numberOne + $numberTwo =";
+                $soluction = $numberOne + $numberTwo;
+                break;
+            case 'subtraction';
+                $exercise = "$numberOne - $numberTwo =";
+                $soluction = $numberOne - $numberTwo;
+                break;
+            case 'multiplication';
+                $exercise = "$numberOne x $numberTwo =";
+                $soluction = $numberOne * $numberTwo;
+                break;
+            case 'division';
+                if ($numberTwo == 0) {
+                    $numberTwo = 1;
+                }
+
+                $exercise = "$numberOne : $numberTwo =";
+                $soluction = $numberOne / $numberTwo;
+                break;
+        }
+
+        if(is_float($soluction)) {
+            $soluction = round($soluction,2);
+        }
+
+        return [
+            'operation' => $operation,
+            'exercise_number' => $index,
+            'exercise' => $exercise,
+            'soluction' => "$exercise $soluction",
+        ];
     }
 }
