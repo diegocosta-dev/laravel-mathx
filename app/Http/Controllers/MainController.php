@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -50,7 +51,7 @@ class MainController extends Controller
         return view('operations', ['exercises' => $exercises]);
     }
 
-    public function printExercises()
+    public function printExercises(): RedirectResponse|View
     {
         // check if exercises are in session
         if(!session()->has('exercises')) {
@@ -62,9 +63,32 @@ class MainController extends Controller
         return view('print-exercises', ['exercises' => $exercises]);
     }
 
-    public function exportExercises(): void
+    public function exportExercises()
     {
-        echo "Export Exercises";
+        // check if exercises are in session
+        if(!session()->has('exercises')) {
+            return redirect()->route('home')->with('error', 'no exercises founded.');
+        }
+
+        // create file to download exercises
+        $exercises = session('exercises');
+        $fileName = 'exercises_' . config('app.name') . '_' . date('YmdHis') . '.txt';
+        $content = '';
+
+        foreach($exercises as $exercise) {
+            $content .= ''. $exercise['exercise_number'] . ' > '. $exercise['exercise'] . "\n";
+        }
+
+        $content .= "\n";
+        $content .= "Solutions\n" . str_repeat('-', 20) . "\n";
+
+        foreach($exercises as $exercise) {
+            $content .= ''. $exercise['exercise_number'] . ' > '. $exercise['solution'] . "\n";
+        }
+
+        return response($content)
+               ->header('Content-Type', 'text/plain')
+               ->header('Content-Disposition', 'attachment; filename="'. $fileName . '"');
     }
 
     private function generateExercise($index, $operations, $min, $max): array
@@ -106,7 +130,7 @@ class MainController extends Controller
 
         return [
             'operation' => $operation,
-            'exercise_number' => $index,
+            'exercise_number' => str_pad($index, 2, '0', STR_PAD_LEFT),
             'exercise' => $exercise,
             'solution' => "$exercise $solution",
         ];
