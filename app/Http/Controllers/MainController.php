@@ -44,15 +44,22 @@ class MainController extends Controller
         }
 
         // place exercises in session
-        // $request->session()->put('exercises', $exercises);
-        session('exercises', $exercises);
+        $request->session()->put('exercises', $exercises);
+        // session('exercises', $exercises);
 
         return view('operations', ['exercises' => $exercises]);
     }
 
-    public function printExercises(): void
+    public function printExercises()
     {
-        echo "Print Exercises";
+        // check if exercises are in session
+        if(!session()->has('exercises')) {
+            return redirect()->route('home')->with('error', 'no exercises founded.');
+        }
+
+        $exercises = session('exercises');
+
+        return view('print-exercises', ['exercises' => $exercises]);
     }
 
     public function exportExercises(): void
@@ -68,20 +75,20 @@ class MainController extends Controller
         $numberTwo = rand($min, $max);
 
         $exercise = '';
-        $soluction = '';
+        $solution = '';
 
         switch($operation) {
             case 'sum';
                 $exercise = "$numberOne + $numberTwo =";
-                $soluction = $numberOne + $numberTwo;
+                $solution = $numberOne + $numberTwo;
                 break;
             case 'subtraction';
                 $exercise = "$numberOne - $numberTwo =";
-                $soluction = $numberOne - $numberTwo;
+                $solution = $numberOne - $numberTwo;
                 break;
             case 'multiplication';
                 $exercise = "$numberOne x $numberTwo =";
-                $soluction = $numberOne * $numberTwo;
+                $solution = $numberOne * $numberTwo;
                 break;
             case 'division';
                 if ($numberTwo == 0) {
@@ -89,19 +96,19 @@ class MainController extends Controller
                 }
 
                 $exercise = "$numberOne : $numberTwo =";
-                $soluction = $numberOne / $numberTwo;
+                $solution = $numberOne / $numberTwo;
                 break;
         }
 
-        if(is_float($soluction)) {
-            $soluction = round($soluction,2);
+        if(is_float($solution)) {
+            $solution = round($solution,2);
         }
 
         return [
             'operation' => $operation,
             'exercise_number' => $index,
             'exercise' => $exercise,
-            'soluction' => "$exercise $soluction",
+            'solution' => "$exercise $solution",
         ];
     }
 }
