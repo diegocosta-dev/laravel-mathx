@@ -25,9 +25,9 @@
     </h3>
 
     <!-- form -->
-    <form action="{{ route('generateExercises') }}" method="post">
+    <form action="{{ route('generateExercises') }}" method="post" novalidate>
         @csrf
-        
+
         <div class="container border border-primary rounded-3 p-5">
 
             <div class="row gap-5">
@@ -104,9 +104,20 @@
 
     </form>
 
+    {{-- Validation Error --}}
+    @if ($errors->any())
+        <div class="container">
+            <div class="row">
+                <div class="alert alert-danger text-center mt-3">
+                    Por favor selecione ao menos uma operação. As parcelas devem ser numeros e 0 e 999. O número de exercicios deve variar entre 5 e 50
+                </div>
+            </div>
+        </div>
+    @endif
+
     <!-- footer -->
     <footer class="text-center mt-5">
-        <p class="text-secondary">MathX &copy; <span class="text-info">[ANO]</span></p>
+        <p class="text-secondary">MathX &copy; <span class="text-info">{{ date('Y') }}</span></p>
     </footer>
 
     <!-- bootstrap -->
